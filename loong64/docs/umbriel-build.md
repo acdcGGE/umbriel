@@ -65,12 +65,12 @@ loong64/scripts/setup-deps.sh
 脚本依次做：
 
 1. `apt-get download`（无需 root）下载并解包到 `$DEPS_ROOT`：
-   `libei-dev libeis-dev libeis1 libxcb-randr0-dev libxcb-xkb-dev libx11-xcb-dev libxcb-errors-dev libxcb-errors0 libliftoff-dev libliftoff0`
+   `libei-dev libeis-dev libeis1 libxcb-randr0-dev libxcb-xkb-dev libx11-xcb-dev libxcb-errors-dev libxcb-errors0 libliftoff-dev libliftoff0 libxcb-dri3-dev libxcb-present-dev libxcb-sync-dev`
 2. 修复 `-dev` 包中 `lib*.so -> lib*.so.N` 指向系统库的悬空软链
 3. 生成 `$DEPS_ROOT/pkgconfig/`：把 `.pc` 的 `prefix=/usr` 改为 `prefix=$DEPS_ROOT/usr`
 4. **头文件覆盖层**：把 `/usr/include` 的缺失条目软链进 `$DEPS_ROOT/usr/include`（只合并前缀里已有的目录）。原因：`xcb/randr.h` 内部是 `#include "xcb.h"`，前缀里的 `xcb.h` 缺失会直接编译失败
 5. 源码编译 libinput 1.30.4：`--prefix=$DEPS_ROOT/usr --libdir=lib/<multiarch> -Ddocumentation=false -Dtests=false -Dlibwacom=true -Dmtdev=true`
-6. 源码编译 wlroots 0.20.3：`--prefix=$DEPS_ROOT/usr --libdir=lib/<multiarch> -Dexamples=false -Dxwayland=enabled -Dsession=enabled -Dlibliftoff=enabled -Dcolor-management=auto`
+6. 源码编译 wlroots 0.20.3：`--prefix=$DEPS_ROOT/usr --libdir=lib/<multiarch> -Dexamples=false -Dxwayland=enabled -Dsession=enabled -Dlibliftoff=enabled -Dcolor-management=auto -Dbackends=auto,drm,libinput,x11 -Dc_link_args="-L$DEPS_ROOT/usr/lib/<multiarch>"`
 
 完成后 `PKG_CONFIG_PATH` 指向：
 
@@ -84,7 +84,7 @@ export PKG_CONFIG_PATH="$HOME/build/deps/pkgconfig:$HOME/build/deps/usr/lib/loon
 pkg-config --modversion libeis-1.0 libinput wlroots-0.20
 ```
 
-> 注：wlroots 配置输出里 `x11-backend : NO`（缺 `xcb-dri3`）不影响 umbriel；它要求的是 `drm-backend`、`libinput-backend`、`xwayland`、`session` 全为 YES。
+> 注：wlroots 已启用 `x11-backend`（`-Dbackends=auto,drm,libinput,x11`，需要 `xcb-dri3`/`xcb-present`/`xcb-sync` 开发包）；`drm-backend`、`libinput-backend`、`x11-backend`、`xwayland`、`session` 均为 YES。
 
 ---
 

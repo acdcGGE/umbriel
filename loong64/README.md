@@ -8,9 +8,9 @@
 
 | 问题 | 处理 |
 |---|---|
-| 系统没有 `wlroots-0.20`（>=0.20.1，且需 session/libinput/xwayland） | `setup-deps.sh` 源码编译 **wlroots 0.20.3** 到用户态前缀 `$HOME/build/deps` |
+| 系统没有 `wlroots-0.20`（>=0.20.1，且需 session/libinput/xwayland/x11-backend） | `setup-deps.sh` 源码编译 **wlroots 0.20.3** 到用户态前缀 `$HOME/build/deps` |
 | 系统 `libinput` 只有 1.28.1，umbriel 要求 >= 1.29 | 同脚本源码编译 **libinput 1.30.4** |
-| 缺 `libeis-1.0`、`libliftoff`、`libxcb-errors`、`libxcb-randr/xkb`、`libx11-xcb` 的开发包 | `apt-get download` 解包到用户态前缀（无需 sudo），并补 `/usr/include` 覆盖层 |
+| 缺 `libeis-1.0`、`libliftoff`、`libxcb-errors`、`libxcb-randr/xkb/x11-xcb/xcb-dri3/xcb-present/xcb-sync` 的开发包 | `apt-get download` 解包到用户态前缀（无需 sudo），并补 `/usr/include` 覆盖层 |
 | 系统 gcc-12.3 不支持完整 C++23 | 使用 `/opt/gcc-14.4.0`（`<print>`、`std::expected`、`std::move_only_function` 可用） |
 | 系统 `libstdc++` 太旧、wlroots/libinput 版本高于系统 | 私有运行时全部打进 `/usr/lib/umbriel`，RUNPATH 烤成 `/usr/lib/umbriel`，不污染系统 |
 | `dpkg-shlibdeps` 找不到私有库 | `-lroot/usr/lib/umbriel --ignore-missing-info`，并从 Depends 剔除 `libgcc-s1`/`libstdc++6`/`libinput10` |

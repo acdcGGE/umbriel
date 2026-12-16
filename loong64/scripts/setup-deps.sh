@@ -31,6 +31,7 @@ PKG_DEBS=(
   libei-dev libeis-dev libeis1
   libxcb-randr0-dev libxcb-xkb-dev libx11-xcb-dev
   libxcb-errors-dev libxcb-errors0 libliftoff-dev libliftoff0
+  libxcb-dri3-dev libxcb-present-dev libxcb-sync-dev
 )
 
 mkdir -p "$DEBS_DIR" "$DEPS_ROOT/pkgconfig" "$SRC_CACHE"
@@ -122,7 +123,8 @@ if [ ! -f "$DEPS_ROOT/usr/lib/$MULTIARCH/pkgconfig/wlroots-0.20.pc" ]; then
   env -u CC -u CXX -u CFLAGS meson setup build-wlroots "wlroots-$WLROOTS_VER" \
     --prefix="$DEPS_ROOT/usr" --libdir="lib/$MULTIARCH" --buildtype=release \
     -Dexamples=false -Dxwayland=enabled -Dsession=enabled -Dlibliftoff=enabled \
-    -Dcolor-management=auto >/dev/null
+    -Dcolor-management=auto -Dbackends=auto,drm,libinput,x11 \
+    -Dc_link_args="-L$DEPS_ROOT/usr/lib/$MULTIARCH" >/dev/null
   meson compile -C build-wlroots -j"$(nproc)" >/dev/null
   meson install -C build-wlroots >/dev/null
   ok "wlroots $WLROOTS_VER 已安装到 $DEPS_ROOT/usr"
@@ -133,7 +135,7 @@ fi
 # ---------------- 5. 汇总 ----------------
 echo
 info "依赖就绪，版本："
-for m in libeis-1.0 libinput wlroots-0.20 libliftoff xcb-randr xcb-xkb xcb-errors; do
+for m in libeis-1.0 libinput wlroots-0.20 libliftoff xcb-randr xcb-xkb xcb-errors xcb-dri3 xcb-present; do
   printf '  %-14s %s\n' "$m" "$(pkg-config --modversion "$m" 2>/dev/null || echo MISSING)"
 done
 info "后续构建请设置："
