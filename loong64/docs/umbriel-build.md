@@ -254,6 +254,12 @@ sudo apt install ./umbriel_1.1.0_loong64.deb
   autostart = ["noctalia"]
   ```
   校验：`umbriel config validate` 输出 `config: ok (/home/<user>/.config/umbriel/config.toml)`
+- **进入会话后花屏（横向条纹/色块）**：老 AMD 显卡（如 Oland / R7 200，amdgpu/radeon）上，上游 PR #485 的“保留当前模式、不重新 modeset”会让开机/登录后残留的坏显示状态一直不恢复（上游 issue #777；截图正常、物理屏花）。日志里对应 `output '<connector>': keeping live mode WxH@RmHz`。解决：在用户配置里给该输出指定另一个刷新率模式，强制首次提交做一次 modeset，例如：
+  ```toml
+  [output.HDMI-A-1]
+  mode = "1920x1080@59.94"
+  ```
+  重新登录后日志不再出现 `keeping live mode`，屏幕正常。
 - 与 noctalia 配套：安装 noctalia deb 后即可在 umbriel 会话中启动；`umbriel` 的 control 以 `Recommends: noctalia` 声明关系
 - 修改 `install` 后无需手动 `depmod`；卸载用 `sudo apt remove umbriel`
 
