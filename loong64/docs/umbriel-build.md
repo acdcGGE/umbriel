@@ -245,6 +245,15 @@ sudo apt install ./umbriel_1.1.0_loong64.deb
 - 会话入口：`/usr/share/wayland-sessions/umbriel.desktop`（LightDM 等显示管理器可见，名称 Umbriel）
 - 启动器：`/usr/bin/start-umbriel`（自动处理 `dbus-run-session`、登录 shell 重入）
 - 用户配置：首次运行参考 `/usr/share/umbriel/config.toml`，放到 `~/.config/umbriel/`（上游文档约定）
+- **登录后黑屏 / 只有空白背景**：上游默认配置的 `[general] autostart` 是注释示例，不会启动任何 shell。必须创建 `~/.config/umbriel/config.toml` 指定 autostart，否则合成器本身正常而桌面空白：
+  ```toml
+  [include]
+  files = ["/usr/share/umbriel/config.toml"]
+
+  [general]
+  autostart = ["noctalia"]
+  ```
+  校验：`umbriel config validate` 输出 `config: ok (/home/<user>/.config/umbriel/config.toml)`
 - 与 noctalia 配套：安装 noctalia deb 后即可在 umbriel 会话中启动；`umbriel` 的 control 以 `Recommends: noctalia` 声明关系
 - 修改 `install` 后无需手动 `depmod`；卸载用 `sudo apt remove umbriel`
 
